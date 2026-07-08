@@ -55,9 +55,22 @@ class MinimalLLM(nn.Module):
         x = self.token_embedding(x) * math.sqrt(self.config.d_model)
         x = self.position_dropout(x)
 
-        # Pass through transformer blocks
-        for block in self.transformer_blocks:
-            x = block(x)
+        # Pass through transformer blocks. The span [loop_start, loop_end) is a
+        # recurrent block iterated `loop_steps` times (latent-reasoning); with the
+        # default loop_steps=1 this is exactly the plain forward pass.
+        n = len(self.transformer_blocks)
+        lo = self.config.loop_start
+        hi = self.config.loop_end if self.config.loop_end is not None else n
+        span = list(self.transformer_blocks)[lo:hi]
+        for i, block in enumerate(self.transformer_blocks):
+            if span and i == lo:
+                for _ in range(self.config.loop_steps):
+                    for b in span:
+                        x = b(x)
+            elif lo <= i < hi:
+                continue  # handled inside the recurrent block above
+            else:
+                x = block(x)
 
         # Output projection
         x = self.norm(x)

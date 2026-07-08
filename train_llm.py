@@ -250,6 +250,9 @@ def main():
     parser.add_argument("--log_every", type=int, default=100, help="Logging frequency in steps")
     parser.add_argument("--warmup", type=str, default="true", help="Whether to perform untimed compilation warmup (true/false)")
     parser.add_argument("--seed", type=int, default=42, help="Random seed for reproducibility (default: 42)")
+    parser.add_argument("--loop_steps", type=int, help="latent-reasoning: iterate the block span K times (1 = baseline)")
+    parser.add_argument("--loop_start", type=int, help="latent-reasoning: first block of the recurrent span")
+    parser.add_argument("--loop_end", type=int, help="latent-reasoning: end (exclusive) of the recurrent span")
 
     args = parser.parse_args()
 
@@ -326,6 +329,14 @@ def main():
     # Allow command line override ONLY if explicitly provided (argparse default check)
     if args.log_every != 100: # 100 is the default in parser
         config.log_every = args.log_every
+
+    # latent-reasoning: recurrent-depth K sweep (loop_steps=1 == stock baseline)
+    if args.loop_steps is not None:
+        config.loop_steps = args.loop_steps
+    if args.loop_start is not None:
+        config.loop_start = args.loop_start
+    if args.loop_end is not None:
+        config.loop_end = args.loop_end
     
     use_warmup = (args.warmup.lower() == "true")
 

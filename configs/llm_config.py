@@ -13,8 +13,15 @@ class LLMConfig:
     d_ff: int = 2048         
     
     # GQA parameters
-    n_kv_heads: int = 4      
-    
+    n_kv_heads: int = 4
+
+    # Latent-reasoning: recurrent depth. A contiguous span of transformer blocks
+    # [loop_start, loop_end) is iterated `loop_steps` times before the output head,
+    # letting the model "think" in latent space. loop_steps=1 == the plain baseline.
+    loop_steps: int = 1
+    loop_start: int = 0
+    loop_end: Optional[int] = None  # None -> end of stack
+
     # Data params
     # ⚠️ WARNING: For simplicity, I recomend not changing max_seq_len
     # If you change max_seq_len, you MUST re-run data preparation!
